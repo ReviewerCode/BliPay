@@ -5,8 +5,8 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 
 @SpringBootApplication
-public class BiliPayApplication {
+public class BliPayApplication {
     public static void main(String[] args){
-        SpringApplication.run(BiliPayApplication.class,args);
+        SpringApplication.run(BliPayApplication.class,args);
     }
 }

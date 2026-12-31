@@ -35,7 +35,7 @@ public class KeyManager {
             generateAndSave("merchant");
             generateAndSave("platform");
             generateAndSave("bank");
-            System.out.println("【KeyManager】首次运行，已生成三方密钥");
+            log.info("【KeyManager】首次运行，已生成三方密钥");
         }
 
         this.merchantPublicKey = loadPublicKey("merchant");

@@ -45,7 +45,7 @@ public class KeyManager {
         this.bankPublicKey = loadPublicKey("bank");
         this.bankPrivateKey = loadPrivateKey("bank");
 
-        System.out.println("【KeyManager】密钥加载完成");
+        log.info("【KeyManager】密钥加载完成");
     }
 
     private void generateAndSave(String name) throws Exception {

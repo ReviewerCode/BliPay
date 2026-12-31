@@ -2,12 +2,15 @@ package com.blipay.crypto;
 
 
 
+import lombok.extern.log4j.Log4j2;
+
 import java.io.File;
 import java.nio.file.Files;
 import java.security.KeyPair;
 import java.security.PrivateKey;
 import java.security.PublicKey;
 
+@Log4j2
 public class KeyManager {
 
     private static final String KEY_DIR = "keys";
@@ -22,7 +25,7 @@ public class KeyManager {
             generateAndSave("merchant");
             generateAndSave("platform");
             generateAndSave("bank");
-            System.out.println("【密钥管理】首次运行，已生成三方密钥并保存到 keys 目录\n");
+            log.info("【密钥管理】首次运行，已生成三方密钥并保存到 keys 目录\n");
         }
     }
 

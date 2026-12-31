@@ -69,7 +69,7 @@ public class PaymentPlatformService {
         log.info("【支付平台】商户签名验证通过");
 
         // ========== 2. 解密商户发来的隐私数据（得到账号和密码） ==========
-        System.out.println("【支付平台】2. 解密商户发来的顾客账号和密码...");
+        log.info("【支付平台】2. 解密商户发来的顾客账号和密码...");
         String account;
         String password;
         try {
@@ -146,7 +146,7 @@ public class PaymentPlatformService {
             throw new BusinessException("SIGN_ERROR", "生成商户通知签名失败");
         }
 
-        System.out.println("#################### 支付平台处理完成 ####################\n");
+        log.info("#################### 支付平台处理完成 ####################\n");
         return notify;
     }
 
@@ -202,7 +202,7 @@ public class PaymentPlatformService {
             if (!bankSignValid) {
                 throw new BusinessException("BANK_SIGN_ERROR", "银行返回签名验证失败");
             }
-            System.out.println("【支付平台】银行签名验证通过");
+            log.info("【支付平台】银行签名验证通过");
         }
 
         return bankResponse;

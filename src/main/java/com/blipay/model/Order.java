@@ -1,4 +1,4 @@
-package com.bilipay.model;
+package com.blipay.model;
 
 
 import javax.persistence.*;

@@ -1,4 +1,4 @@
-package com.bilipay;
+package com.blipay;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;

@@ -1,11 +1,10 @@
-package com.bilipay.service;
+package com.blipay.service;
 
 
-import com.bilipay.crypto.CryptoUtils;
-import com.bilipay.model.Order;
-import com.bilipay.model.PaymentRequest;
-import com.bilipay.model.PaymentResult;
-import com.bilipay.model.RefundRequest;
+import com.blipay.crypto.CryptoUtils;
+import com.blipay.model.Order;
+import com.blipay.model.PaymentResult;
+import com.blipay.model.RefundRequest;
 
 import javax.crypto.SecretKey;
 import java.security.PrivateKey;

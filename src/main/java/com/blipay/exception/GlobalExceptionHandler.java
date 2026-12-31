@@ -1,4 +1,4 @@
-package com.bilipay.exception;
+package com.blipay.exception;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

@@ -1,4 +1,4 @@
-package com.bilipay.model;
+package com.blipay.model;
 
 public class PaymentResult {
     private String orderNo;

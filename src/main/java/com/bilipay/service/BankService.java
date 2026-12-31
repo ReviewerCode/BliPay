@@ -3,6 +3,7 @@ package com.bilipay.service;
 
 import com.bilipay.crypto.KeyManager;
 import com.bilipay.model.Order;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -24,6 +25,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * 6. 返回带签名的响应给支付平台
  */
 @Service
+@Log4j2
 public class BankService {
 
     private final KeyManager keyManager;
@@ -56,7 +58,7 @@ public class BankService {
         System.out.println("【银行】收到支付平台扣款请求时间: " + LocalDateTime.now());
 
         // ==================== 第1步：基础参数校验 ====================
-        System.out.println("【银行-1】开始校验请求参数...");
+        log.info("【银行-1】开始校验请求参数...");
         if (order == null || order.getOrderNo() == null || order.getAmount() == null) {
             return buildFailResponse("PARAM_ERROR", "订单参数不完整");
         }
@@ -71,7 +73,7 @@ public class BankService {
         String amountStr = order.getAmount();
 
         // ==================== 第2步：防重放 / 防重复扣款 ====================
-        System.out.println("【银行-2】检查是否重复请求...");
+        log.info("【银行-2】检查是否重复请求...");
         if (processedRequests.containsKey(orderNo)) {
             System.out.println("【银行】检测到重复请求，订单号: " + orderNo);
             return buildFailResponse("DUPLICATE", "重复的扣款请求");
@@ -79,7 +81,7 @@ public class BankService {
 
         // ==================== 第3步：验证支付平台签名（模拟） ====================
         // 真实系统中银行会用支付平台的公钥验签
-        System.out.println("【银行-3】验证支付平台请求签名...");
+        log.info("【银行-3】验证支付平台请求签名...");
         // 这里简化处理，实际应调用验签方法
         // boolean signValid = verifyPlatformSign(...);
         // if (!signValid) return buildFailResponse("SIGN_ERROR", "签名验证失败");
@@ -95,16 +97,16 @@ public class BankService {
         } catch (NumberFormatException e) {
             return buildFailResponse("AMOUNT_ERROR", "金额格式错误");
         }
-        System.out.println("【银行】扣款金额: " + amountStr + " 元 (" + amountInCent + " 分)");
+        log.info("【银行】扣款金额: " + amountStr + " 元 (" + amountInCent + " 分)");
 
         // ==================== 第5步：查询账户并检查余额 ====================
-        System.out.println("【银行-4】查询账户信息...");
+        log.info("【银行-4】查询账户信息...");
         Long balance = accountBalance.get(cardNo);
         if (balance == null) {
             System.out.println("【银行】账户不存在: " + maskCard(cardNo));
             return buildFailResponse("ACCOUNT_NOT_EXIST", "银行卡账户不存在");
         }
-        System.out.println("【银行】账户当前余额: " + (balance / 100.0) + " 元");
+        log.info("【银行】账户当前余额: " + (balance / 100.0) + " 元");
 
         if (balance < amountInCent) {
             System.out.println("【银行】余额不足");
@@ -112,20 +114,20 @@ public class BankService {
         }
 
         // ==================== 第6步：模拟风控检查 ====================
-        System.out.println("【银行-5】执行简单风控检查...");
+        log.info("【银行-5】执行简单风控检查...");
         if (amountInCent > 500000) { // 超过5000元简单拦截（演示用）
             return buildFailResponse("RISK_CONTROL", "触发银行风控，请联系发卡行");
         }
 
         // ==================== 第7步：执行扣款 ====================
-        System.out.println("【银行-6】开始执行扣款...");
+        log.info("【银行-6】开始执行扣款...");
         long newBalance = balance - amountInCent;
         accountBalance.put(cardNo, newBalance);
-        System.out.println("【银行】扣款成功，扣款后余额: " + (newBalance / 100.0) + " 元");
+        log.info("【银行】扣款成功，扣款后余额: " + (newBalance / 100.0) + " 元");
 
         // ==================== 第8步：生成银行流水号 ====================
         String bankTradeNo = generateBankTradeNo();
-        System.out.println("【银行】生成银行流水号: " + bankTradeNo);
+        log.info("【银行】生成银行流水号: " + bankTradeNo);
 
         // 记录已处理请求，防止重复
         processedRequests.put(orderNo, bankTradeNo);
@@ -152,8 +154,8 @@ public class BankService {
             return buildFailResponse("SIGN_FAIL", "银行签名失败");
         }
 
-        System.out.println("【银行】扣款处理完成，准备返回给支付平台");
-        System.out.println("==================== 银行处理结束 ====================\n");
+        log.info("【银行】扣款处理完成，准备返回给支付平台");
+        log.info("==================== 银行处理结束 ====================\n");
 
         return response;
     }
@@ -179,7 +181,7 @@ public class BankService {
         response.put("resultMsg", "退款成功");
         response.put("signature", "模拟退款签名");
 
-        System.out.println("【银行】退款成功，退款流水号: " + refundTradeNo);
+        log.info("【银行】退款成功，退款流水号: " + refundTradeNo);
         return response;
     }
 
@@ -190,7 +192,7 @@ public class BankService {
         response.put("result", "FAIL");
         response.put("errorCode", code);
         response.put("resultMsg", msg);
-        System.out.println("【银行】返回失败: " + code + " - " + msg);
+        log.info("【银行】返回失败: " + code + " - " + msg);
         return response;
     }
 

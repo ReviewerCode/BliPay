@@ -9,7 +9,7 @@ import com.bilipay.service.PaymentPlatformService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
+import lombok.extern.log4j.Log4j2;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -24,6 +24,7 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/payment")
 @RequiredArgsConstructor
+@Log4j2
 public class PaymentController {
 
     private final MerchantService merchantService;
@@ -46,7 +47,7 @@ public class PaymentController {
      */
     @PostMapping("/pay")
     public ResponseEntity<Map<String, Object>> pay(@RequestBody Map<String, String> body) {
-        System.out.println("\n【Controller】收到支付请求");
+        log.info("\n【Controller】收到支付请求");
 
         // ========== 1. 参数校验 ==========
         String orderNo = body.get("orderNo");
@@ -76,11 +77,11 @@ public class PaymentController {
             Order order = new Order(orderNo, amount, subject, cardNo, cardHolder);
 
             // ========== 3. 商户侧：加密隐私数据 + 签名 ==========
-            System.out.println("【Controller】调用商户服务进行加密和签名");
+            log.info("【Controller】调用商户服务进行加密和签名");
             var payRequest = merchantService.createPaymentRequest(order);
 
             // ========== 4. 支付平台处理（验签、解密、调银行、更新订单） ==========
-            System.out.println("【Controller】调用支付平台处理支付");
+            log.info("【Controller】调用支付平台处理支付");
             Map<String, String> notifyData = platformService.processPayment(payRequest);
 
             // ========== 5. 模拟商户收到异步通知并验签 ==========
@@ -105,7 +106,7 @@ public class PaymentController {
             result.put("bankTradeNo", notifyData.get("bankTradeNo"));
             result.put("notifyVerified", notifyVerified);
 
-            System.out.println("【Controller】支付流程完成，返回结果");
+            log.info("【Controller】支付流程完成，返回结果");
             return ResponseEntity.ok(result);
 
         } catch (BusinessException e) {

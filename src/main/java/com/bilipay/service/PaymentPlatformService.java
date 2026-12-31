@@ -5,30 +5,7 @@ import com.bilipay.crypto.KeyManager;
 import com.bilipay.exception.BusinessException;
 import com.bilipay.model.Order;
 import com.bilipay.repository.OrderRepository;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
-import javax.crypto.SecretKey;
-import javax.crypto.spec.SecretKeySpec;
-import java.nio.charset.StandardCharsets;
-import java.time.LocalDateTime;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
-
-/**
- * 支付平台服务（详细版）
- *
- * 完整模拟支付平台的核心职责：
- * 1. 接收商户支付请求
- * 2. 验签
- * 3. 解密隐私数据
- * 4. 调用银行进行扣款
- * 5. 处理银行返回结果
- * 6. 更新订单状态
- * 7. 生成并签名异步通知给商户
- */
-
+import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -42,6 +19,7 @@ import java.util.Map;
  * 重点：将顾客账号、密码、金额使用 AES + RSA 加密后发送给银行
  */
 @Service
+@Log4j2
 public class PaymentPlatformService {
 
     private final OrderRepository orderRepository;
@@ -61,7 +39,7 @@ public class PaymentPlatformService {
      */
     @Transactional
     public Map<String, String> processPayment(Map<String, String> merchantRequest) {
-        System.out.println("\n#################### 支付平台开始处理支付 ####################");
+        log.info("\n#################### 支付平台开始处理支付 ####################");
 
         String orderNo = merchantRequest.get("orderNo");
         String amount = merchantRequest.get("amount");
@@ -71,7 +49,7 @@ public class PaymentPlatformService {
         String merchantSignature = merchantRequest.get("signature");
 
         // ========== 1. 验证商户签名 ==========
-        System.out.println("【支付平台】1. 验证商户签名...");
+        log.info("【支付平台】1. 验证商户签名...");
         String merchantSignContent = orderNo + "|" + amount + "|" + subject + "|"
                 + encryptedSensitiveFromMerchant + "|" + encryptedAesKeyFromMerchant;
 
@@ -88,7 +66,7 @@ public class PaymentPlatformService {
         if (!merchantSignValid) {
             throw new BusinessException("SIGN_ERROR", "商户签名验证失败");
         }
-        System.out.println("【支付平台】商户签名验证通过");
+        log.info("【支付平台】商户签名验证通过");
 
         // ========== 2. 解密商户发来的隐私数据（得到账号和密码） ==========
         System.out.println("【支付平台】2. 解密商户发来的顾客账号和密码...");
@@ -114,7 +92,7 @@ public class PaymentPlatformService {
         } catch (Exception e) {
             throw new BusinessException("DECRYPT_ERROR", "解密商户数据失败: " + e.getMessage());
         }
-        System.out.println("【支付平台】成功获取顾客账号: " + mask(account));
+        log.info("【支付平台】成功获取顾客账号: " + mask(account));
 
         // ========== 3. 创建订单 ==========
         Order order = new Order(orderNo, amount, subject, account, null);
@@ -122,7 +100,7 @@ public class PaymentPlatformService {
         orderRepository.save(order);
 
         // ========== 4. 把账号+密码+金额 加密后发送给银行 ==========
-        System.out.println("【支付平台】3. 开始将账号、密码、金额加密发送给银行...");
+        log.info("【支付平台】3. 开始将账号、密码、金额加密发送给银行...");
         Map<String, String> bankResponse;
         try {
             bankResponse = sendEncryptedRequestToBank(orderNo, amount, account, password);
@@ -144,7 +122,7 @@ public class PaymentPlatformService {
 
         // 银行扣款成功
         String bankTradeNo = bankResponse.get("bankTradeNo");
-        System.out.println("【支付平台】银行扣款成功，流水号: " + bankTradeNo);
+        log.info("【支付平台】银行扣款成功，流水号: " + bankTradeNo);
 
         // ========== 6. 更新订单状态 ==========
         order.setStatus("SUCCESS");
@@ -205,7 +183,7 @@ public class PaymentPlatformService {
         bankRequest.put("timestamp", timestamp);
         bankRequest.put("signature", signature);
 
-        System.out.println("【支付平台】加密数据已准备完成，调用银行接口...");
+        log.info("【支付平台】加密数据已准备完成，调用银行接口...");
 
         // 7. 调用银行
         Map<String, String> bankResponse = bankService.processEncryptedPay(bankRequest);

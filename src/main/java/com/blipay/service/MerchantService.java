@@ -5,6 +5,7 @@ import com.blipay.crypto.CryptoUtils;
 import com.blipay.model.Order;
 import com.blipay.model.PaymentResult;
 import com.blipay.model.RefundRequest;
+import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
 import java.security.PrivateKey;
@@ -12,6 +13,8 @@ import java.security.PublicKey;
 import java.util.HashMap;
 import java.util.Map;
 
+
+@Service
 public class MerchantService {
 
     private final PrivateKey merchantPrivateKey;

@@ -1,4 +1,4 @@
-package com.blipay.crypto;
+package com.qlipay.crypto;
 
 
 import lombok.extern.log4j.Log4j2;

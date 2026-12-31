@@ -1,11 +1,11 @@
-package com.blipay.controller;
+package com.qlipay.controller;
 
-import com.blipay.exception.BusinessException;
-import com.blipay.model.Order;
-import com.blipay.model.PaymentResult;
-import com.blipay.model.RefundRequest;
-import com.blipay.service.MerchantService;
-import com.blipay.service.PaymentPlatformService;
+import com.qlipay.exception.BusinessException;
+import com.qlipay.model.Order;
+import com.qlipay.model.PaymentResult;
+import com.qlipay.model.RefundRequest;
+import com.qlipay.service.MerchantService;
+import com.qlipay.service.PaymentPlatformService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;

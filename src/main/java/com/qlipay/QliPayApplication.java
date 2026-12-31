@@ -1,12 +1,12 @@
-package com.blipay;
+package com.qlipay;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 
 @SpringBootApplication
-public class BliPayApplication {
+public class QliPayApplication {
     public static void main(String[] args){
-        SpringApplication.run(BliPayApplication.class,args);
+        SpringApplication.run(QliPayApplication.class,args);
     }
 }

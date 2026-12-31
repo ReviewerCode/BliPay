@@ -1,10 +1,10 @@
-package com.blipay.service;
+package com.qlipay.service;
 
-import com.blipay.crypto.CryptoUtils;
-import com.blipay.crypto.KeyManager;
-import com.blipay.exception.BusinessException;
-import com.blipay.model.Order;
-import com.blipay.repository.OrderRepository;
+import com.qlipay.crypto.CryptoUtils;
+import com.qlipay.crypto.KeyManager;
+import com.qlipay.exception.BusinessException;
+import com.qlipay.model.Order;
+import com.qlipay.repository.OrderRepository;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

@@ -1,4 +1,4 @@
-package com.blipay.crypto;
+package com.qlipay.crypto;
 
 
 import javax.crypto.Cipher;

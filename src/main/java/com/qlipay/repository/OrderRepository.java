@@ -1,7 +1,7 @@
-package com.blipay.repository;
+package com.qlipay.repository;
 
 
-import com.blipay.model.Order;
+import com.qlipay.model.Order;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface OrderRepository extends JpaRepository<Order, String> {

@@ -1,10 +1,10 @@
-package com.blipay.service;
+package com.qlipay.service;
 
 
-import com.blipay.crypto.CryptoUtils;
-import com.blipay.model.Order;
-import com.blipay.model.PaymentResult;
-import com.blipay.model.RefundRequest;
+import com.qlipay.crypto.CryptoUtils;
+import com.qlipay.model.Order;
+import com.qlipay.model.PaymentResult;
+import com.qlipay.model.RefundRequest;
 import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;

@@ -1,4 +1,4 @@
-package com.blipay.model;
+package com.qlipay.model;
 
 
 public class PaymentRequest {

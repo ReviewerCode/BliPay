@@ -1,8 +1,8 @@
-package com.blipay.service;
+package com.qlipay.service;
 
 
-import com.blipay.crypto.KeyManager;
-import com.blipay.model.Order;
+import com.qlipay.crypto.KeyManager;
+import com.qlipay.model.Order;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Service;
 

@@ -23,4 +23,4 @@ spring:
 
 logging:
   level:
-    com.blipay.payment: DEBUG
+    com.qlipay.payment: DEBUG

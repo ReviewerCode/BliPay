@@ -1,4 +1,4 @@
-package com.blipay.exception;
+package com.qlipay.exception;
 
 public class BusinessException extends RuntimeException {
     private final String code;

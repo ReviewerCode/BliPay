@@ -2,6 +2,7 @@ package com.qlipay.service;
 
 
 import com.qlipay.crypto.CryptoUtils;
+import com.qlipay.crypto.KeyManager;
 import com.qlipay.model.Order;
 import com.qlipay.model.PaymentResult;
 import com.qlipay.model.RefundRequest;
@@ -17,15 +18,13 @@ import java.util.Map;
 @Service
 public class MerchantService {
 
-    private final PrivateKey merchantPrivateKey;
-    private final PublicKey merchantPublicKey;
-    private final PublicKey platformPublicKey;
 
-    public MerchantService(PrivateKey merchantPrivateKey, PublicKey merchantPublicKey, PublicKey platformPublicKey) {
-        this.merchantPrivateKey = merchantPrivateKey;
-        this.merchantPublicKey = merchantPublicKey;
-        this.platformPublicKey = platformPublicKey;
+    private final KeyManager keyManager;
+
+    public MerchantService(KeyManager keyManager) {
+        this.keyManager = keyManager;
     }
+
 
     /**
      * 创建支付请求（加密隐私数据 + 签名）
@@ -39,12 +38,12 @@ public class MerchantService {
         String encryptedSensitive = CryptoUtils.aesEncrypt(sensitive, aesKey);
 
         // 3. 用支付平台公钥加密 AES 密钥
-        String encryptedAesKey = CryptoUtils.rsaEncrypt(aesKey.getEncoded(), platformPublicKey);
+        String encryptedAesKey = CryptoUtils.rsaEncrypt(aesKey.getEncoded(), keyManager.getPlatformPublicKey());
 
         // 4. 构造签名内容并签名
         String content = order.getOrderNo() + "|" + order.getAmount() + "|" + order.getSubject()
                 + "|" + encryptedSensitive + "|" + encryptedAesKey;
-        String signature = CryptoUtils.sign(content, merchantPrivateKey);
+        String signature = CryptoUtils.sign(content, keyManager.getMerchantPrivateKey());
 
         var request= new HashMap<String,String>();
         request.put("orderNo",order.getOrderNo());
@@ -53,7 +52,7 @@ public class MerchantService {
         request.put("encryptedSensitiveData",encryptedSensitive);
         request.put("encryptedAesKey",encryptedAesKey);
         request.put("signature",signature);
-        request.put("merchantPublicKey",CryptoUtils.keyToBase64(merchantPublicKey));
+        request.put("merchantPublicKey",CryptoUtils.keyToBase64(keyManager.getMerchantPublicKey()));
 
         return request;
     }
@@ -64,7 +63,7 @@ public class MerchantService {
     public boolean verifyNotify(PaymentResult result) throws Exception {
         String content = result.getOrderNo() + "|" + result.getAmount() + "|"
                 + result.getStatus() + "|" + result.getPlatformTradeNo();
-        return CryptoUtils.verify(content, result.getSignature(), platformPublicKey);
+        return CryptoUtils.verify(content, result.getSignature(), keyManager.getPlatformPublicKey());
     }
 
     /**
@@ -72,7 +71,7 @@ public class MerchantService {
      */
     public RefundRequest createRefundRequest(String orderNo, String refundAmount, String refundNo) throws Exception {
         String content = orderNo + "|" + refundAmount + "|" + refundNo;
-        String signature = CryptoUtils.sign(content, merchantPrivateKey);
+        String signature = CryptoUtils.sign(content, keyManager.getMerchantPrivateKey());
 
         RefundRequest request = new RefundRequest();
         request.setOrderNo(orderNo);

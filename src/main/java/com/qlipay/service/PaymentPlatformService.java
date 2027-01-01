@@ -152,6 +152,7 @@ public class PaymentPlatformService {
 
     /**
      * 核心方法：将顾客账号、密码、金额使用 AES+RSA 加密后发送给银行
+     * 重点是加密方法,替换为post-quantum cryptography更为安全
      */
     private Map<String, String> sendEncryptedRequestToBank(String orderNo, String amount,
                                                            String account, String password) throws Exception {

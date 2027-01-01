@@ -126,7 +126,7 @@ public class PaymentController {
      */
     @GetMapping("/query/{orderNo}")
     public ResponseEntity<Map<String, Object>> query(@PathVariable String orderNo) {
-        System.out.println("【Controller】收到订单查询请求，订单号: " + orderNo);
+        log.info("【Controller】收到订单查询请求，订单号: " + orderNo);
 
         if (isBlank(orderNo)) {
             throw new BusinessException("PARAM_ERROR", "订单号不能为空");
@@ -161,7 +161,7 @@ public class PaymentController {
      */
     @PostMapping("/refund")
     public ResponseEntity<Map<String, Object>> refund(@RequestBody Map<String, String> body) {
-        System.out.println("\n【Controller】收到退款请求");
+        log.info("\n【Controller】收到退款请求");
 
         String orderNo = body.get("orderNo");
         String amount = body.get("amount");
@@ -199,7 +199,7 @@ public class PaymentController {
             result.put("refundNo", refundNo);
             result.put("bankRefundResult", refundResult);
 
-            System.out.println("【Controller】退款流程完成");
+            log.info("【Controller】退款流程完成");
             return ResponseEntity.ok(result);
 
         } catch (BusinessException e) {

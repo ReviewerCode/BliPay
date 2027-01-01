@@ -54,8 +54,8 @@ public class BankService {
      * @return 银行返回结果（包含流水号、状态、签名等）
      */
     public Map<String, String> deduct(Order order, String cardNo, String cardHolder, String platformSign) {
-        System.out.println("\n==================== 银行开始处理扣款请求 ====================");
-        System.out.println("【银行】收到支付平台扣款请求时间: " + LocalDateTime.now());
+        log.info("\n==================== 银行开始处理扣款请求 ====================");
+        log.info("【银行】收到支付平台扣款请求时间: " + LocalDateTime.now());
 
         // ==================== 第1步：基础参数校验 ====================
         log.info("【银行-1】开始校验请求参数...");
@@ -75,7 +75,7 @@ public class BankService {
         // ==================== 第2步：防重放 / 防重复扣款 ====================
         log.info("【银行-2】检查是否重复请求...");
         if (processedRequests.containsKey(orderNo)) {
-            System.out.println("【银行】检测到重复请求，订单号: " + orderNo);
+            log.info("【银行】检测到重复请求，订单号: " + orderNo);
             return buildFailResponse("DUPLICATE", "重复的扣款请求");
         }
 
@@ -103,13 +103,13 @@ public class BankService {
         log.info("【银行-4】查询账户信息...");
         Long balance = accountBalance.get(cardNo);
         if (balance == null) {
-            System.out.println("【银行】账户不存在: " + maskCard(cardNo));
+            log.info("【银行】账户不存在: " + maskCard(cardNo));
             return buildFailResponse("ACCOUNT_NOT_EXIST", "银行卡账户不存在");
         }
         log.info("【银行】账户当前余额: " + (balance / 100.0) + " 元");
 
         if (balance < amountInCent) {
-            System.out.println("【银行】余额不足");
+            log.info("【银行】余额不足");
             return buildFailResponse("INSUFFICIENT_BALANCE", "账户余额不足");
         }
 
@@ -133,7 +133,7 @@ public class BankService {
         processedRequests.put(orderNo, bankTradeNo);
 
         // ==================== 第9步：构造返回结果并签名 ====================
-        System.out.println("【银行-7】构造响应并签名...");
+        log.info("【银行-7】构造响应并签名...");
         Map<String, String> response = new HashMap<>();
         response.put("orderNo", orderNo);
         response.put("bankTradeNo", bankTradeNo);
@@ -164,8 +164,8 @@ public class BankService {
      * 银行退款方法（同样详细模拟）
      */
     public Map<String, String> refund(String orderNo, String amount, String originalBankTradeNo) {
-        System.out.println("\n【银行】收到退款请求");
-        System.out.println("原订单号: " + orderNo + ", 原流水号: " + originalBankTradeNo + ", 退款金额: " + amount);
+        log.info("\n【银行】收到退款请求");
+        log.info("原订单号: " + orderNo + ", 原流水号: " + originalBankTradeNo + ", 退款金额: " + amount);
 
         // 真实系统中会：
         // 1. 验证原交易是否存在且成功
